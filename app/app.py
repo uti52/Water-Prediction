@@ -16,13 +16,13 @@ EXPECTED_SKLEARN_VERSION = "1.6.1"
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 # ============================================================
-# AquaInsight | Water Prediction Dashboard
+# Water Prediction Dashboard
 # One-file Streamlit app. Run from any working directory:
 #   streamlit run <project-root>/app/app.py
 # ============================================================
 
 st.set_page_config(
-    page_title="AquaInsight | Water Prediction",
+    page_title="Water Prediction",
     page_icon="💧",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -232,7 +232,7 @@ def get_feature_defaults(data: pd.DataFrame) -> dict:
 # ---------------------------- SIDEBAR -------------------------
 with st.sidebar:
     st.markdown('<div class="brand-mark">💧</div>', unsafe_allow_html=True)
-    st.markdown("## AquaInsight")
+    st.markdown("## Water Prediction")
     st.markdown('<div class="sidebar-caption">Water Prediction Dashboard</div>', unsafe_allow_html=True)
     st.markdown("---")
     page = st.radio(
@@ -243,7 +243,6 @@ with st.sidebar:
             "Exploratory Data Analysis",
             "Model Performance",
             "Water Prediction",
-            "About Project",
         ],
         label_visibility="collapsed",
     )
@@ -252,53 +251,63 @@ with st.sidebar:
     st.caption("water_potability.csv" if df is not None else "Dataset tidak tersedia")
     st.caption("Random Forest · 300 trees")
     st.markdown("---")
-    st.markdown('<div class="sidebar-caption">AQUAINSIGHT · CAPSTONE PROJECT</div>', unsafe_allow_html=True)
+    st.markdown('<div class="sidebar-caption">WATER PREDICTION · CAPSTONE PROJECT</div>', unsafe_allow_html=True)
 
 # --------------------------- HOME -----------------------------
 if page == "Home / Overview":
     page_header(
-        "WATER QUALITY · DATA INTELLIGENCE",
-        "Understand water quality, at a glance.",
-        "Dashboard untuk melihat karakteristik dataset, memahami evaluasi machine learning, dan memprediksi potabilitas air menggunakan model Random Forest hasil eksperimen notebook.",
+        "CAPSTONE PROJECT · DATA SCIENCE & GENERATIVE AI",
+        "Water Prediction",
+        "Dashboard untuk analisis kualitas air dan prediksi potabilitas menggunakan machine learning.",
     )
-    if df is None:
-        show_dataset_error()
-    else:
-        missing = int(df.isna().sum().sum())
-        rows, cols = df.shape
-        target_counts = df[TARGET].value_counts().sort_index()
-        c1, c2, c3, c4 = st.columns(4)
-        with c1: metric_card("Total Samples", f"{rows:,}", "Jumlah observasi")
-        with c2: metric_card("Input Features", f"{len(FEATURES)}", "Fitur model")
-        with c3: metric_card("Missing Values", f"{missing:,}", "Nilai kosong sebelum imputasi")
-        with c4: metric_card("Best Model", "Random Forest", "Accuracy + Precision tertinggi")
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        metric_card("Total Samples", f"{len(df):,}" if df is not None else "N/A", "Jumlah observasi")
+    with c2:
+        metric_card("Input Features", str(len(FEATURES)), "Parameter kualitas air")
+    with c3:
+        metric_card("Best Model", "Random Forest", "Model terpilih")
 
-        section("Project snapshot", "Ringkasan dataset yang menjadi dasar pengembangan model.")
-        left, right = st.columns([1.45, 1])
-        with left:
-            st.dataframe(df.head(8), use_container_width=True, hide_index=True)
-        with right:
-            st.markdown(
-                '<div class="content-card"><span class="pill">MODEL TERPILIH</span>'
-                '<h3 style="color:#092D8C;margin:12px 0 4px;">Random Forest</h3>'
-                '<p style="color:#64748B;font-size:13px;">Pipeline median imputation → SMOTE → Random Forest (300 estimators).</p>'
-                '<hr style="border:0;border-top:1px solid #E5EAF4;">'
-                '<b>Accuracy</b><h2 style="color:#092D8C;margin:2px 0 10px;">65.55%</h2>'
-                '<b>Precision</b><h2 style="color:#092D8C;margin:2px 0 0;">56.58%</h2></div>',
-                unsafe_allow_html=True,
-            )
-        section("Potability distribution", "Distribusi kelas target pada dataset.")
-        dist = target_counts.rename(index={0: "Tidak layak (0)", 1: "Layak (1)"}).rename_axis("Class").reset_index(name="Samples")
-        fig = px.pie(
-            dist, names="Class", values="Samples", hole=.62,
-            color="Class", color_discrete_map={"Tidak layak (0)": BLUE, "Layak (1)": PINK},
-        )
-        fig.update_traces(textposition="inside", textinfo="percent+label")
-        st.plotly_chart(style_chart(fig, 320), use_container_width=True)
-        st.markdown(
-            '<div class="insight">Catatan: Missing values pada fitur ditangani oleh SimpleImputer median di dalam pipeline model. Dashboard tidak menjalankan ulang preprocessing, EDA, maupun training.</div>',
-            unsafe_allow_html=True,
-        )
+    section("About Project", "Latar belakang, tujuan, teknologi, dan pendekatan pemodelan proyek.")
+    section("Project background")
+    st.markdown(
+        '<div class="content-card">Project Water Prediction berfokus pada klasifikasi potabilitas air '
+        'berdasarkan sembilan parameter kualitas air. Target <b>Potability</b> memiliki dua kelas: '
+        '<b>0 = tidak layak</b> dan <b>1 = layak</b>. Dashboard ini menjadi antarmuka untuk meninjau data, '
+        'hasil evaluasi eksperimen, dan menjalankan prediksi menggunakan model terpilih.</div>',
+        unsafe_allow_html=True,
+    )
+    section("Project objectives")
+    st.markdown(
+        "- Menyajikan gambaran dataset kualitas air.\n"
+        "- Menampilkan visualisasi EDA yang relevan dengan notebook.\n"
+        "- Membandingkan performa Random Forest, SVM, dan CatBoost.\n"
+        "- Menyediakan prediksi potabilitas air menggunakan model Random Forest tersimpan."
+    )
+    section("Technology stack")
+    tech = pd.DataFrame(
+        [
+            ["Python", "Bahasa pemrograman"],
+            ["Streamlit", "Dashboard dan interaksi pengguna"],
+            ["Pandas & NumPy", "Pengolahan dan analisis data"],
+            ["Plotly", "Visualisasi data interaktif"],
+            ["Scikit-learn", "Imputasi dan Random Forest"],
+            ["imbalanced-learn", "Pipeline dan SMOTE"],
+            ["Joblib", "Memuat model tersimpan"],
+            ["CatBoost", "Salah satu model pembanding pada notebook"],
+        ],
+        columns=["Technology", "Role"],
+    )
+    st.dataframe(tech, use_container_width=True, hide_index=True)
+    section("Selected model")
+    st.markdown(
+        '<div class="content-card"><h3 style="color:#092D8C;margin-top:0;">Random Forest Classifier</h3>'
+        '<p>Pipeline tersimpan: SimpleImputer (median) → SMOTE → RandomForestClassifier.</p>'
+        '<p><b>Estimators:</b> 300 &nbsp; · &nbsp; <b>Random state:</b> 42</p>'
+        '<p><b>Selection criterion:</b> rata-rata Accuracy dan Precision.</p></div>',
+        unsafe_allow_html=True,
+    )
+    st.caption("Dashboard menyajikan hasil eksperimen yang sudah tersedia; tidak melakukan training ulang.")
 
 # ------------------------- DATA OVERVIEW -----------------------
 elif page == "Data Overview":
@@ -588,56 +597,10 @@ elif page == "Water Prediction":
                             "Jika error berkaitan dengan atribut pipeline/imputer, instal versi yang dipin pada requirements.txt."
                         )
 
-# --------------------------- ABOUT ----------------------------
-elif page == "About Project":
-    page_header(
-        "ABOUT THE PROJECT", "Water Prediction · Capstone Project",
-        "Ringkasan tujuan, pendekatan pemodelan, dan teknologi yang digunakan dalam project.",
-    )
-    section("Project background")
-    st.markdown(
-        '<div class="content-card">Project Water Prediction berfokus pada klasifikasi potabilitas air '
-        'berdasarkan sembilan parameter kualitas air. Target <b>Potability</b> memiliki dua kelas: '
-        '<b>0 = tidak layak</b> dan <b>1 = layak</b>. Dashboard ini menjadi antarmuka untuk meninjau data, '
-        'hasil evaluasi eksperimen, dan menjalankan prediksi menggunakan model terpilih.</div>',
-        unsafe_allow_html=True,
-    )
-    section("Project objectives")
-    st.markdown(
-        "- Menyajikan gambaran dataset kualitas air.\n"
-        "- Menampilkan visualisasi EDA yang relevan dengan notebook.\n"
-        "- Membandingkan performa Random Forest, SVM, dan CatBoost.\n"
-        "- Menyediakan prediksi potabilitas air menggunakan model Random Forest tersimpan."
-    )
-    section("Technology stack")
-    tech = pd.DataFrame(
-        [
-            ["Python", "Bahasa pemrograman"],
-            ["Streamlit", "Dashboard dan interaksi pengguna"],
-            ["Pandas & NumPy", "Pengolahan dan analisis data"],
-            ["Plotly", "Visualisasi data interaktif"],
-            ["Scikit-learn", "Imputasi dan Random Forest"],
-            ["imbalanced-learn", "Pipeline dan SMOTE"],
-            ["Joblib", "Memuat model tersimpan"],
-            ["CatBoost", "Salah satu model pembanding pada notebook"],
-        ],
-        columns=["Technology", "Role"],
-    )
-    st.dataframe(tech, use_container_width=True, hide_index=True)
-    section("Selected model")
-    st.markdown(
-        '<div class="content-card"><h3 style="color:#092D8C;margin-top:0;">Random Forest Classifier</h3>'
-        '<p>Pipeline tersimpan: SimpleImputer (median) → SMOTE → RandomForestClassifier.</p>'
-        '<p><b>Estimators:</b> 300 &nbsp; · &nbsp; <b>Random state:</b> 42</p>'
-        '<p><b>Selection criterion:</b> rata-rata Accuracy dan Precision.</p></div>',
-        unsafe_allow_html=True,
-    )
-    st.caption("Dashboard menyajikan hasil eksperimen yang sudah tersedia; tidak melakukan training ulang.")
-
 # ----------------------------- FOOTER -------------------------
 st.markdown(
     f'<div style="text-align:center;padding:28px 0 12px;color:{MUTED};font-size:11px;">'
-    f'AQUAINSIGHT · WATER PREDICTION DASHBOARD<br>'
+    f'WATER PREDICTION DASHBOARD<br>'
     f'<span style="color:{BLUE};font-weight:700;">CAPSTONE PROJECT · DATA SCIENCE & GENERATIVE AI</span>'
     f'</div>',
     unsafe_allow_html=True,
