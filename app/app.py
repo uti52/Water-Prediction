@@ -11,6 +11,8 @@ import plotly.graph_objects as go
 import streamlit as st
 from sklearn import __version__ as sklearn_version
 
+EXPECTED_SKLEARN_VERSION = "1.6.1"
+
 warnings.filterwarnings("ignore", category=FutureWarning)
 
 # ============================================================
@@ -161,6 +163,10 @@ def get_dataset():
         return None, f"Dataset gagal dibaca: {exc}"
 
 def get_model():
+    if sklearn_version != EXPECTED_SKLEARN_VERSION:
+        return None, (f"Versi scikit-learn saat ini {sklearn_version}; model membutuhkan "
+                      f"{EXPECTED_SKLEARN_VERSION}. Jalankan instalasi requirements.txt "
+                      "menggunakan Python virtual environment proyek.")
     if not MODEL_PATH.is_file():
         return None, f"Model tidak ditemukan: {MODEL_PATH}"
     try:
@@ -451,7 +457,7 @@ elif page == "Model Performance":
     st.plotly_chart(style_chart(fig, 350), use_container_width=True)
 
     section("Complete evaluation metrics", "Angka berikut diambil dari output results_df pada notebook.")
-    display_metrics = MODEL_METRICS.copy().map(lambda value: f"{value:.4f}")
+    display_metrics = MODEL_METRICS.copy().apply(lambda column: column.map(lambda value: f"{value:.4f}"))
     st.dataframe(display_metrics, use_container_width=True)
 
     section("Confusion matrix", "Baris menunjukkan label aktual; kolom menunjukkan label prediksi.")
@@ -499,8 +505,8 @@ elif page == "Water Prediction":
     elif df is None:
         show_dataset_error()
     else:
-        model_features = list(getattr(model, "feature_names_in_", FEATURES))
-        if model_features != FEATURES:
+        model_features = list(getattr(model, "feature_names_in_", []))
+        if len(model_features) != len(FEATURES) or set(model_features) != set(FEATURES):
             st.error(
                 "Urutan/nama fitur model tidak sesuai dengan fitur yang diharapkan. "
                 f"Fitur model: {model_features}"
@@ -509,7 +515,7 @@ elif page == "Water Prediction":
             defaults = get_feature_defaults(df)
             st.markdown(
                 '<div class="insight">Nilai awal setiap input menggunakan median kolom pada dataset. '
-                'Anda dapat menggantinya sesuai hasil pengukuran sampel. Nilai kosong tidak perlu diinput '
+                'Anda dapat menggantinya sesuai hasil pengukuran sampel. Hapus centang parameter yang belum diukur '
                 'karena pipeline model memiliki SimpleImputer median.</div>',
                 unsafe_allow_html=True,
             )
@@ -519,13 +525,15 @@ elif page == "Water Prediction":
                 columns = st.columns(3)
                 for index, feature_name in enumerate(FEATURES):
                     with columns[index % 3]:
-                        input_values[feature_name] = st.number_input(
+                        measured = st.checkbox(f"{feature_name} tersedia", value=True, key=f"measured_{feature_name}")
+                        entered_value = st.number_input(
                             feature_name,
                             value=defaults[feature_name],
                             step=0.1 if feature_name != "Solids" else 100.0,
                             format="%.4f",
                             help=f"Median dataset: {defaults[feature_name]:.4f}",
                         )
+                        input_values[feature_name] = entered_value if measured else np.nan
                 submitted = st.form_submit_button("Predict water potability", use_container_width=True)
 
             if submitted:
@@ -534,14 +542,18 @@ elif page == "Water Prediction":
                     columns=model_features,
                 )
                 values = input_frame.to_numpy(dtype=float)
-                if not np.isfinite(values).all():
-                    st.error("Semua input harus berupa angka yang valid dan finite.")
+                if np.isinf(values).any() or np.isnan(values).all():
+                    st.error("Masukkan minimal satu parameter terukur dan hindari nilai tak hingga.")
                 else:
                     try:
                         prediction = int(model.predict(input_frame)[0])
+                        if prediction not in (0, 1):
+                            raise ValueError(f"Label prediksi tidak dikenal: {prediction}")
                         probability = None
                         if hasattr(model, "predict_proba"):
-                            probability = float(model.predict_proba(input_frame)[0][1])
+                            classes = list(model.classes_)
+                            if 1 in classes:
+                                probability = float(model.predict_proba(input_frame)[0][classes.index(1)])
 
                         st.markdown("---")
                         if prediction == 1:
