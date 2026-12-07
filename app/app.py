@@ -238,7 +238,7 @@ with st.sidebar:
     page = st.radio(
         "NAVIGATION",
         [
-            "Home / Overview",
+            "Home",
             "Data Overview",
             "Exploratory Data Analysis",
             "Model Performance",
@@ -254,7 +254,7 @@ with st.sidebar:
     st.markdown('<div class="sidebar-caption">WATER PREDICTION · CAPSTONE PROJECT</div>', unsafe_allow_html=True)
 
 # --------------------------- HOME -----------------------------
-if page == "Home / Overview":
+if page == "Home":
     page_header(
         "CAPSTONE PROJECT · DATA SCIENCE & GENERATIVE AI",
         "Water Prediction",
