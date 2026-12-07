@@ -451,7 +451,7 @@ elif page == "Model Performance":
     st.plotly_chart(style_chart(fig, 350), use_container_width=True)
 
     section("Complete evaluation metrics", "Angka berikut diambil dari output results_df pada notebook.")
-    display_metrics = MODEL_METRICS.copy().applymap(lambda value: f"{value:.4f}")
+    display_metrics = MODEL_METRICS.copy().map(lambda value: f"{value:.4f}")
     st.dataframe(display_metrics, use_container_width=True)
 
     section("Confusion matrix", "Baris menunjukkan label aktual; kolom menunjukkan label prediksi.")
