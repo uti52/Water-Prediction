@@ -1,0 +1,5 @@
+# Dependencies for the Water Prediction Streamlit dashboard
+streamlit
+pandas
+numpy
+plotly
