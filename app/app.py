@@ -334,12 +334,11 @@ with st.sidebar:
     st.caption("water_potability.csv" if df is not None else "Dataset tidak tersedia")
     st.caption("Random Forest · 300 trees")
     st.markdown("---")
-    st.markdown('<div class="sidebar-caption">WATER PREDICTION · CAPSTONE PROJECT</div>', unsafe_allow_html=True)
 
 # --------------------------- HOME -----------------------------
 if page == "Home":
     page_header(
-        "CAPSTONE PROJECT · DATA SCIENCE & GENERATIVE AI",
+        "",
         "Water Prediction",
         "Dashboard untuk analisis kualitas air dan prediksi potabilitas menggunakan machine learning.",
     )
@@ -351,7 +350,6 @@ if page == "Home":
     with c3:
         metric_card("Best Model", "Random Forest", "Model terpilih")
 
-    section("About Project", "Latar belakang, tujuan, teknologi, dan pendekatan pemodelan proyek.")
     section("Project background")
     st.markdown(
         '<div class="content-card">Project Water Prediction berfokus pada klasifikasi potabilitas air '
@@ -528,7 +526,7 @@ elif page == "Exploratory Data Analysis":
 elif page == "Model Performance":
     page_header(
         "MODEL EVALUATION", "Compare the models, transparently.",
-        "Perbandingan metrik evaluasi, confusion matrix, dan dasar pemilihan model terbaik berdasarkan hasil notebook.",
+        "Perbandingan metrik evaluasi, confusion matrix, dan dasar pemilihan model terbaik.",
     )
 
     # Skor seleksi sesuai notebook: (Accuracy + Precision) / 2
@@ -960,7 +958,6 @@ elif page == "Water Prediction":
 st.markdown(
     f'<div style="text-align:center;padding:28px 0 12px;color:{MUTED};font-size:11px;">'
     f'WATER PREDICTION DASHBOARD<br>'
-    f'<span style="color:{BLUE};font-weight:700;">CAPSTONE PROJECT · DATA SCIENCE & GENERATIVE AI</span>'
     f'</div>',
     unsafe_allow_html=True,
 )
